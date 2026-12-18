@@ -1,5 +1,5 @@
 Dependencies for Project 'project', Target 'Target 1': (DO NOT MODIFY !)
-F (.\User\main.c)(0x6B240F90)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\main.o --omf_browse .\objects\main.crf --depend .\objects\main.d)
+F (.\User\main.c)(0x6B252178)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\main.o --omf_browse .\objects\main.crf --depend .\objects\main.d)
 I (.\start\stm32f10x.h)(0x4D783CB4)
 I (.\start\core_cm3.h)(0x4D523B58)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x588B8344)
@@ -36,7 +36,7 @@ I (D:\stm32\ARM\ARMCC\include\string.h)(0x588B8344)
 I (.\Hardware\ADC.h)(0x6B158A4D)
 I (.\System\MYDMA.h)(0x6B1E8508)
 I (.\Hardware\IC.h)(0x6B1E881F)
-I (.\Hardware\KEY.h)(0x6B1F9EEB)
+I (.\Hardware\KEY.h)(0x6B251B3B)
 I (.\Hardware\ETR.h)(0x6B1E8839)
 F (.\User\stm32f10x_conf.h)(0x4D99A59E)()
 F (.\User\stm32f10x_it.c)(0x4D99A59E)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\stm32f10x_it.o --omf_browse .\objects\stm32f10x_it.crf --depend .\objects\stm32f10x_it.d)
@@ -909,7 +909,7 @@ I (.\Library\stm32f10x_tim.h)(0x4D783BB4)
 I (.\Library\stm32f10x_usart.h)(0x4D783BB4)
 I (.\Library\stm32f10x_wwdg.h)(0x4D783BB4)
 I (.\Library\misc.h)(0x4D783BB4)
-F (.\Hardware\KEY.c)(0x6B1F9DF8)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\key.o --omf_browse .\objects\key.crf --depend .\objects\key.d)
+F (.\Hardware\KEY.c)(0x6B251B3B)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\key.o --omf_browse .\objects\key.crf --depend .\objects\key.d)
 I (.\start\stm32f10x.h)(0x4D783CB4)
 I (.\start\core_cm3.h)(0x4D523B58)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x588B8344)
@@ -939,7 +939,7 @@ I (.\Library\stm32f10x_usart.h)(0x4D783BB4)
 I (.\Library\stm32f10x_wwdg.h)(0x4D783BB4)
 I (.\Library\misc.h)(0x4D783BB4)
 I (.\System\Delay.h)(0x6130920D)
-F (.\Hardware\KEY.h)(0x6B1F9EEB)()
+F (.\Hardware\KEY.h)(0x6B251B3B)()
 F (.\Hardware\OLED.c)(0x6B1A1CA1)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\oled.o --omf_browse .\objects\oled.crf --depend .\objects\oled.d)
 I (.\start\stm32f10x.h)(0x4D783CB4)
 I (.\start\core_cm3.h)(0x4D523B58)
@@ -972,7 +972,7 @@ I (.\Library\misc.h)(0x4D783BB4)
 I (Hardware\OLED_Font.h)(0x63087D23)
 F (.\Hardware\OLED.h)(0x6AF9612A)()
 F (.\Hardware\OLED_Font.h)(0x63087D23)()
-F (.\Hardware\PWM.c)(0x6B155FEC)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\pwm.o --omf_browse .\objects\pwm.crf --depend .\objects\pwm.d)
+F (.\Hardware\PWM.c)(0x6B24A6CE)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\pwm.o --omf_browse .\objects\pwm.crf --depend .\objects\pwm.d)
 I (.\start\stm32f10x.h)(0x4D783CB4)
 I (.\start\core_cm3.h)(0x4D523B58)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x588B8344)
@@ -1034,7 +1034,7 @@ I (.\Library\misc.h)(0x4D783BB4)
 I (D:\stm32\ARM\ARMCC\include\stdio.h)(0x588B8344)
 I (D:\stm32\ARM\ARMCC\include\stdarg.h)(0x588B8344)
 F (.\Hardware\Serial.h)(0x6B1E8891)()
-F (.\Hardware\IC.c)(0x6B1E8E58)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\ic.o --omf_browse .\objects\ic.crf --depend .\objects\ic.d)
+F (.\Hardware\IC.c)(0x6B24AD80)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\ic.o --omf_browse .\objects\ic.crf --depend .\objects\ic.d)
 I (.\start\stm32f10x.h)(0x4D783CB4)
 I (.\start\core_cm3.h)(0x4D523B58)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x588B8344)
@@ -1064,7 +1064,7 @@ I (.\Library\stm32f10x_usart.h)(0x4D783BB4)
 I (.\Library\stm32f10x_wwdg.h)(0x4D783BB4)
 I (.\Library\misc.h)(0x4D783BB4)
 F (.\Hardware\IC.h)(0x6B1E881F)()
-F (.\Hardware\ADC.c)(0x6B1F7704)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\adc.o --omf_browse .\objects\adc.crf --depend .\objects\adc.d)
+F (.\Hardware\ADC.c)(0x6B24B96A)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\adc.o --omf_browse .\objects\adc.crf --depend .\objects\adc.d)
 I (.\start\stm32f10x.h)(0x4D783CB4)
 I (.\start\core_cm3.h)(0x4D523B58)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x588B8344)
@@ -1094,7 +1094,7 @@ I (.\Library\stm32f10x_usart.h)(0x4D783BB4)
 I (.\Library\stm32f10x_wwdg.h)(0x4D783BB4)
 I (.\Library\misc.h)(0x4D783BB4)
 F (.\Hardware\ADC.h)(0x6B158A4D)()
-F (.\Hardware\ETR.c)(0x6B1E8E65)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\etr.o --omf_browse .\objects\etr.crf --depend .\objects\etr.d)
+F (.\Hardware\ETR.c)(0x6B24BE1F)(--c99 -c --cpu Cortex-M3 -g -O0 --apcs=interwork --split_sections -I .\Library -I .\User -I .\start -I .\System -I .\Hardware-I.\RTE\_Target_1-ID:\stm32\ARM\PACK\Keil\STM32F1xx_DFP\2.2.0\Device\Include-ID:\stm32\ARM\CMSIS\Include-D__UVISION_VERSION="524" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER-o .\objects\etr.o --omf_browse .\objects\etr.crf --depend .\objects\etr.d)
 I (.\start\stm32f10x.h)(0x4D783CB4)
 I (.\start\core_cm3.h)(0x4D523B58)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x588B8344)

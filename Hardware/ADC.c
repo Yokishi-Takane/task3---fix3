@@ -35,10 +35,10 @@ void AD_Init()
 	ADC_InitStructure.ADC_ScanConvMode = DISABLE;			
 	ADC_InitStructure.ADC_NbrOfChannel = 1;					
 	ADC_Init(ADC1, &ADC_InitStructure);						//将结构体变量交给ADC_Init，配置ADC1
-	
+	ADC_ExternalTrigConvCmd(ADC1,ENABLE);
 	ADC_DMACmd(ADC1,ENABLE);
 	
-	ADC_ExternalTrigConvCmd(ADC1,ENABLE);
+	
 	/*ADC使能*/
 	ADC_Cmd(ADC1, ENABLE);									//使能ADC1，ADC开始运行
 	/*ADC校准*/

@@ -8,29 +8,9 @@ void Key_Init(void){
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA,ENABLE);
 	GPIO_InitTypeDef GPIO_InitStructure;
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU;
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_8 | GPIO_Pin_5;
+	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_4 | GPIO_Pin_5;
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
 	GPIO_Init(GPIOA,&GPIO_InitStructure);
-
-	//AI指正错误后调整（新增）：按键改为EXTI外部中断检测——高速采样时主循环一轮约0.9秒，
-	//轮询扫描会错过短按，中断方式按下即触发，事件锁存到Key_Event等主循环处理
-	RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO,ENABLE);	//EXTI需要AFIO时钟
-	GPIO_EXTILineConfig(GPIO_PortSourceGPIOA, GPIO_PinSource5);	//PA5接到EXTI5
-	GPIO_EXTILineConfig(GPIO_PortSourceGPIOA, GPIO_PinSource8);	//PA8接到EXTI8
-
-	EXTI_InitTypeDef EXTI_InitStructure;
-	EXTI_InitStructure.EXTI_Line = EXTI_Line5 | EXTI_Line8;
-	EXTI_InitStructure.EXTI_LineCmd = ENABLE;
-	EXTI_InitStructure.EXTI_Mode = EXTI_Mode_Interrupt;
-	EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;	//按下为低电平，检测下降沿
-	EXTI_Init(&EXTI_InitStructure);
-
-	NVIC_InitTypeDef NVIC_InitStructure;	//EXTI5~EXTI9共用一个中断向量
-	NVIC_InitStructure.NVIC_IRQChannel = EXTI9_5_IRQn;
-	NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 2;
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 1;
-	NVIC_Init(&NVIC_InitStructure);
 }
 
 /**
@@ -39,22 +19,6 @@ void Key_Init(void){
   * 返 回 值：无
   * 注意事项：AI指正错误后调整（新增）。按键按下瞬间触发，锁存到Key_Event
   */
-void EXTI9_5_IRQHandler(void)
-{
-	if(EXTI_GetITStatus(EXTI_Line5) != RESET){
-		if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_5) == 0){	//再读一次电平，简单消抖
-			Key_Event = 1;
-		}
-		EXTI_ClearITPendingBit(EXTI_Line5);
-	}
-	if(EXTI_GetITStatus(EXTI_Line8) != RESET){
-		if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_8) == 0){
-			Key_Event = 2;
-		}
-		EXTI_ClearITPendingBit(EXTI_Line8);
-	}
-}
-
 uint8_t Key_GetNum(void){
 	uint8_t KeyNum = 0;
 	if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_5) == 0){
@@ -63,15 +27,34 @@ uint8_t Key_GetNum(void){
 		Delay_ms(20);//消抖处理
 		KeyNum = 1;
 	}
-	if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_8) == 0){
+	if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_4) == 0){
 		Delay_ms(20);
-		while(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_8) == 0);
+		while(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_4) == 0);
 		Delay_ms(20);
 		KeyNum = 2;
 	}
 	return KeyNum;
 }
+uint8_t Key_Poll(void)
+{
+    static uint8_t k4_last = 1, k5_last = 1;
+    uint8_t k4_now = GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4);
+    uint8_t k5_now = GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_5);
+    uint8_t ret = 0;
 
+    if (k4_last == 1 && k4_now == 0) {       // PA4 按下下降沿
+        Delay_ms(15);
+        if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0) ret = 2;
+    }
+    if (k5_last == 1 && k5_now == 0) {       // PA5 按下下降沿
+        Delay_ms(15);
+        if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_5) == 0) ret = 1;
+    }
+
+    k4_last = GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4);
+    k5_last = GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_5);
+    return ret;
+}
 /**
   * 函    数：按键扫描（非阻塞）
   * 参    数：无
@@ -84,7 +67,7 @@ uint8_t Key_Scan(void){
 	uint8_t num = 0;
 	if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_5) == 0){
 		num = 1;
-	}else if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_8) == 0){
+	}else if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_4) == 0){
 		num = 2;
 	}
 	//AI指正错误后调整：消抖改为按"时间"消抖(固定20ms延时确认)，原来按循环轮数计数——
@@ -93,14 +76,14 @@ uint8_t Key_Scan(void){
 		Delay_ms(20);
 		if(num == 1 && GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_5) == 0){
 			pressed = 1;
-		}else if(num == 2 && GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_8) == 0){
+		}else if(num == 2 && GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_4) == 0){
 			pressed = 2;
 		}
 	}else if(num == 0 && pressed != 0){	//检测到松开：延时20ms确认后返回本次键值
 		Delay_ms(20);
 		uint8_t still = 0;
 		if(pressed == 1 && GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_5) == 0) still = 1;
-		if(pressed == 2 && GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_8) == 0) still = 1;
+		if(pressed == 2 && GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_4) == 0) still = 1;
 		if(still == 0){
 			uint8_t ret = pressed;
 			pressed = 0;

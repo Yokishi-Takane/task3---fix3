@@ -8,7 +8,7 @@
 void PWM_Init(void)
 {
 	/*开启时钟*/
-	RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);			//开启TIM2的时钟
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_TIM1, ENABLE);			//开启TIM1的时钟
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);			//开启GPIOA的时钟
 	
 	/*GPIO重映射*/
@@ -19,22 +19,22 @@ void PWM_Init(void)
 	/*GPIO初始化*/
 	GPIO_InitTypeDef GPIO_InitStructure;
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
-	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0;		//GPIO_Pin_15;
+	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_8;		
 	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-	GPIO_Init(GPIOA, &GPIO_InitStructure);							//将PA0引脚初始化为复用推挽输出	
+	GPIO_Init(GPIOA, &GPIO_InitStructure);							//将PA8引脚初始化为复用推挽输出	
 																	//受外设控制的引脚，均需要配置为复用模式		
 	
 	/*配置时钟源*/
-	TIM_InternalClockConfig(TIM2);		//选择TIM2为内部时钟，若不调用此函数，TIM默认也为内部时钟
+	TIM_InternalClockConfig(TIM1);		//选择TIM1为内部时钟，若不调用此函数，TIM默认也为内部时钟
 	
 	/*时基单元初始化*/
 	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;				//定义结构体变量
 	TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1;     //时钟分频，选择不分频，此参数用于配置滤波器时钟，不影响时基单元功能
 	TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up; //计数器模式，选择向上计数
-	TIM_TimeBaseInitStructure.TIM_Period = 719 - 1;					//计数周期，即ARR的值
+	TIM_TimeBaseInitStructure.TIM_Period = 720 - 1;					//计数周期，即ARR的值
 	TIM_TimeBaseInitStructure.TIM_Prescaler = 720 - 1;				//预分频器，即PSC的值
 	TIM_TimeBaseInitStructure.TIM_RepetitionCounter = 0;            //重复计数器，高级定时器才会用到
-	TIM_TimeBaseInit(TIM2, &TIM_TimeBaseInitStructure);             //将结构体变量交给TIM_TimeBaseInit，配置TIM2的时基单元
+	TIM_TimeBaseInit(TIM1, &TIM_TimeBaseInitStructure);             //将结构体变量交给TIM_TimeBaseInit，配置TIM2的时基单元
 	
 	/*输出比较初始化*/
 	TIM_OCInitTypeDef TIM_OCInitStructure;							//定义结构体变量
@@ -45,10 +45,11 @@ void PWM_Init(void)
 	TIM_OCInitStructure.TIM_OCPolarity = TIM_OCPolarity_High;		//输出极性，选择为高，若选择极性为低，则输出高低电平取反
 	TIM_OCInitStructure.TIM_OutputState = TIM_OutputState_Enable;	//输出使能
 	TIM_OCInitStructure.TIM_Pulse = 72;								//初始的CCR值
-	TIM_OC1Init(TIM2, &TIM_OCInitStructure);						//将结构体变量交给TIM_OC1Init，配置TIM2的输出比较通道1
+	TIM_OC1Init(TIM1, &TIM_OCInitStructure);						//将结构体变量交给TIM_OC1Init，配置TIM2的输出比较通道1
 	
 	/*TIM使能*/
-	TIM_Cmd(TIM2, ENABLE);			//使能TIM2，定时器开始运行
+	TIM_Cmd(TIM1, ENABLE);			//使能TIM1，定时器开始运行
+	TIM_CtrlPWMOutputs(TIM1, ENABLE); // 主输出使能，不加PA8没PWM
 }
 
 /**
@@ -60,9 +61,9 @@ void PWM_Init(void)
   */
 void PWM_SetCompare1(uint16_t Compare)
 {
-	TIM_SetCompare1(TIM2, Compare);		//设置CCR1的值
+	TIM_SetCompare1(TIM1, Compare);		//设置CCR1的值
 }
 void PWM_SetPrescaler(uint16_t Prescaler)
 {
-	TIM_PrescalerConfig(TIM2,Prescaler,TIM_PSCReloadMode_Immediate);
+	TIM_PrescalerConfig(TIM1,Prescaler,TIM_PSCReloadMode_Immediate);
 }
