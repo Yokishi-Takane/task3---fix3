@@ -1,5 +1,7 @@
 #include "stm32f10x.h"                  // Device header
-
+extern uint16_t ADC_ALTER[2000];
+#define ADC_STREAM_SIZE   100    // 流式模式发100个点
+#define ADC_HS_SIZE       1024   // 高速模式采1024个点
 /**
   * 函    数：AD初始化
   * 参    数：无
@@ -84,4 +86,62 @@ uint16_t AD_GetValue(void)
 	ADC_SoftwareStartConvCmd(ADC1, ENABLE);					//软件触发AD转换一次
 	while (ADC_GetFlagStatus(ADC1, ADC_FLAG_EOC) == RESET);	//等待EOC标志位，即等待AD转换结束
 	return ADC_GetConversionValue(ADC1);					//读数据寄存器，得到AD转换的结果
+}
+#include "stm32f10x.h"
+
+/* high_speed: 0=100Hz流式(循环DMA+慢采样)  1=高速单帧(Normal DMA+1.5周期快采样) */
+void ADC_DMA_SetMode(uint8_t high_speed)
+{
+    DMA_InitTypeDef DMA_InitStructure;
+    ADC_InitTypeDef ADC_InitStructure;
+
+    ADC_Cmd(ADC1, DISABLE);
+    DMA_Cmd(DMA1_Channel1, DISABLE);
+
+    /* 1. 重配ADC：连续转换，软件触发 */
+    ADC_StructInit(&ADC_InitStructure);
+    ADC_InitStructure.ADC_Mode = ADC_Mode_Independent;
+    ADC_InitStructure.ADC_ScanConvMode = DISABLE;
+    ADC_InitStructure.ADC_ContinuousConvMode = ENABLE; // 一启动就连续转换，靠DMA计数停
+    ADC_InitStructure.ADC_ExternalTrigConv = ADC_ExternalTrigConv_None;
+    ADC_InitStructure.ADC_DataAlign = ADC_DataAlign_Right;
+    ADC_InitStructure.ADC_NbrOfChannel = 1;
+    ADC_Init(ADC1, &ADC_InitStructure);
+
+    /* 2. 改采样时间
+       12MHz ADCCLK：
+       1.5周期  -> (1.5+12.5)=14周期 -> 约857kSPS
+       239.5周期-> (239.5+12.5)=252周期 -> 约47.6kSPS
+       */
+    if(high_speed)
+    {
+        ADC_RegularChannelConfig(ADC1, ADC_Channel_1, 1, ADC_SampleTime_1Cycles5);
+    }
+    else
+    {
+        ADC_RegularChannelConfig(ADC1, ADC_Channel_1, 1, ADC_SampleTime_239Cycles5);
+    }
+
+    /* 3. 重配DMA：高速用Normal，流式用Circular */
+    DMA_DeInit(DMA1_Channel1);
+    DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&ADC1->DR;
+    DMA_InitStructure.DMA_MemoryBaseAddr = (uint32_t)ADC_ALTER;
+    DMA_InitStructure.DMA_DIR = DMA_DIR_PeripheralSRC;
+    DMA_InitStructure.DMA_BufferSize = high_speed ? ADC_HS_SIZE : ADC_STREAM_SIZE;
+    DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;
+    DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;
+    DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_HalfWord;
+    DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_HalfWord;
+    DMA_InitStructure.DMA_Mode = high_speed ? DMA_Mode_Normal : DMA_Mode_Circular;
+    DMA_InitStructure.DMA_Priority = DMA_Priority_High;
+    DMA_InitStructure.DMA_M2M = DMA_M2M_Disable;
+    DMA_Init(DMA1_Channel1, &DMA_InitStructure);
+
+    DMA_ClearFlag(DMA1_FLAG_TC1 | DMA1_FLAG_HT1 | DMA1_FLAG_TE1);
+
+    DMA_Cmd(DMA1_Channel1, ENABLE);
+    ADC_Cmd(ADC1, ENABLE);
+
+    /* 启动一次转换；Normal模式下DMA搬满1024点后TC1置位 */
+    ADC_SoftwareStartConvCmd(ADC1, ENABLE);
 }

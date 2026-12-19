@@ -141,7 +141,7 @@ int main(void)
 		    /* 根据当前模式读取实测值 */
             if (Measure_Mode == 0) {
             real_freq = IC_GetFreq();
-            real_duty = IC_GetDuty();
+            real_duty = IC_GetDuty()+1;
           } else {
             real_freq = ETR_Freq;
             real_duty = 0;
@@ -156,46 +156,57 @@ int main(void)
 				duty_adjust(yourduty);
 				befored=yourduty;
 			}
-		    /*采样模式切换*/
-if(KEYSTATE == 2) // PA4被按下
-{
-    SPEED_Mode = !SPEED_Mode;
-    TIM_Cmd(TIM4, DISABLE);
-    DMA_Cmd(DMA1_Channel1, DISABLE);
-
-    if(SPEED_Mode == 1) // 低速流式采样：100点 @10kHz
-    {
-        now_size = 100;
-        DMA_SetCurrDataCounter(DMA1_Channel1, 100);
-        TIM_PrescalerConfig(TIM4, 3599, TIM_PSCReloadMode_Update);
-        DMA_Cmd(DMA1_Channel1, ENABLE);
-        TIM_Cmd(TIM4, ENABLE);
-    }
-    else if(SPEED_Mode == 0) // 高速单帧采样：2000点
-    {
-        now_size = 2000;
-        DMA_SetCurrDataCounter(DMA1_Channel1, 2000);
-        TIM_PrescalerConfig(TIM4, 41, TIM_PSCReloadMode_Update); // 若还乱可改49
-        DMA_ClearFlag(DMA1_FLAG_TC1);
-        DMA_Cmd(DMA1_Channel1, ENABLE);
-        TIM_Cmd(TIM4, ENABLE);
-
-        // 等这一帧2000点采完（约3ms）
-        while(DMA_GetFlagStatus(DMA1_FLAG_TC1) == RESET);
-        DMA_ClearFlag(DMA1_FLAG_TC1);
-		
-
-        // 冻结缓冲，防止串口发到一半被新数据覆盖
-        TIM_Cmd(TIM4, DISABLE);
-        DMA_Cmd(DMA1_Channel1, DISABLE);
-		send_idx = 0;
-    }
-}
-            /*输出PWM波形到VOFA+*/
+            /* 采样模式切换 */
+            if(KEYSTATE == 2) // PA4被按下
             {
-                char vofa_buf[32];
+                SPEED_Mode = !SPEED_Mode;
             
-                if(now_size == 0) now_size = 100;
+                TIM_Cmd(TIM4, DISABLE);
+                DMA_Cmd(DMA1_Channel1, DISABLE);
+                DMA_ClearFlag(DMA1_FLAG_TC1 | DMA1_FLAG_HT1 | DMA1_FLAG_TE1);
+            
+                if(SPEED_Mode == 0) // 低速流式采样：100点 @10kHz
+                {
+                    now_size = 100;
+                    DMA1_Channel1->CCR |= DMA_CCR1_CIRC; // 循环模式
+                    DMA_SetCurrDataCounter(DMA1_Channel1, 100);
+                    TIM_PrescalerConfig(TIM4, 3599, TIM_PSCReloadMode_Update);
+                    DMA_Cmd(DMA1_Channel1, ENABLE);
+                    TIM_Cmd(TIM4, ENABLE);
+                    send_idx = 0;
+                }
+                else // SPEED_Mode == 1 高速单帧：2000点
+                {
+                    now_size = 2000;
+                    DMA1_Channel1->CCR &= ~DMA_CCR1_CIRC; // Normal单次
+                    DMA_SetCurrDataCounter(DMA1_Channel1, now_size);
+                    TIM_PrescalerConfig(TIM4, 41, TIM_PSCReloadMode_Update); // ~857kHz采样
+                    ADC_Cmd(ADC1, ENABLE);
+            
+                    DMA_Cmd(DMA1_Channel1, ENABLE);
+                    TIM_Cmd(TIM4, ENABLE);
+            
+                    // 等2000点采满，加超时
+                    uint32_t timeout = 0;
+                    while(DMA_GetFlagStatus(DMA1_FLAG_TC1) == RESET)
+                    {
+                        if(++timeout > 2000000U) break;
+                    }
+                    DMA_ClearFlag(DMA1_FLAG_TC1);
+            
+                    // 冻结这一帧
+                    TIM_Cmd(TIM4, DISABLE);
+                    DMA_Cmd(DMA1_Channel1, DISABLE);
+                    send_idx = 0; // 只准备发一次
+                }
+            }
+             /* 输出PWM波形到VOFA+ */
+            if(SPEED_Mode == 0)
+            {
+                /* 100Hz 实时流式模式 */
+                char vofa_buf[48];
+            
+                if(now_size != 100) now_size = 100;
                 if(send_idx >= now_size) send_idx = 0;
             
                 sprintf(vofa_buf, "%u,%u,%u\n",
@@ -205,6 +216,19 @@ if(KEYSTATE == 2) // PA4被按下
                 Serial_SendString(vofa_buf);
             
                 send_idx++;
+            }
+            else
+            {
+                /* 高速单帧发送：每主循环发1点，发完2000点自动停，不卡死 */
+                char vofa_buf[32];
+            
+                if(send_idx < now_size)
+                {
+                    sprintf(vofa_buf, "%u,%u,%u\n", (unsigned int)ADC_ALTER[send_idx],(unsigned int)real_freq,
+                        (unsigned int)real_duty);
+                    Serial_SendString(vofa_buf);
+                    send_idx++;
+                }
             }
 		    /*OLED显示*/
 			OLED_ShowString(1, 6, "           ");
